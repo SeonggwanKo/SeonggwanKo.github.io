@@ -1,4 +1,16 @@
 main:
+  - title: "ProxyCam: Extreme-View Video Reshooting with Proxy Representation"
+    authors: "<strong>Seonggwan Ko</strong>, Cunjian Chen, Tien-Tsin Wong"
+    conference_short: ArXiv
+    conference: "ArXiv Preprint, 2026."
+    pdf: https://arxiv.org/abs/2612.00794
+    page: https://seonggwanko.github.io/projects/proxycam/
+    code: https://github.com/SeonggwanKo/ProxyCam
+    bibtex: assets/files/ko2026proxycam.txt
+    video_comparison:
+      proxy: assets/vid/offset90_270.mp4
+      teaser: assets/vid/teaser.mp4
+
   - title: "Reference-based Burst Super-resolution"
     authors: "<strong>Seonggwan Ko</strong>, Yeong Jun Koh, Donghyeon Cho"
     conference_short: MM

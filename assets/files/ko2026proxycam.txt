@@ -1,0 +1,9 @@
+@misc{ko2026proxycamextremeviewvideoreshooting,
+      title={ProxyCam: Extreme-View Video Reshooting with Proxy Representation}, 
+      author={Seonggwan Ko and Cunjian Chen and Tien-Tsin Wong},
+      year={2026},
+      eprint={2612.00794},
+      archivePrefix={arXiv},
+      primaryClass={cs.CV},
+      url={https://arxiv.org/abs/2612.00794}, 
+}

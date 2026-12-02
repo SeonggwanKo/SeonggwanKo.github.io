@@ -1,0 +1,111 @@
+<style>
+  .abbr:has(> .publication-comparison) {
+    min-width: 0;
+  }
+  .publication-comparison {
+    position: relative;
+    overflow: hidden;
+    max-width: 100%;
+    background: #161616;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .publication-comparison video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .publication-comparison .proxy-video {
+    clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0);
+  }
+  .publication-comparison::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 var(--split, 50%);
+    width: 2px;
+    background: #fff;
+    box-shadow: 0 0 4px #0009;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+  .publication-comparison .comparison-handle {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    left: clamp(12px, var(--split, 50%), calc(100% - 12px));
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #fff;
+    color: #161616;
+    box-shadow: 0 0 4px #0009;
+    font: bold 17px/24px system-ui, sans-serif;
+    text-align: center;
+    transform: translate(-50%, -50%);
+  }
+  .publication-comparison input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .publication-comparison:focus-within .comparison-handle {
+    outline: 2px solid #2680ee;
+    outline-offset: 2px;
+  }
+</style>
+<div class="teaser publication-comparison">
+  <video src="{{ include.videos.teaser | relative_url }}" muted loop playsinline aria-hidden="true"></video>
+  <video class="proxy-video" src="{{ include.videos.proxy | relative_url }}" muted loop playsinline aria-hidden="true"></video>
+  <input type="range" min="0" max="100" value="50" aria-label="Percentage of Proxy video shown in the Proxy and Teaser comparison">
+  <span class="comparison-handle" aria-hidden="true">&lsaquo; &rsaquo;</span>
+  <script>
+    (() => {
+      const comparison = document.currentScript.parentElement;
+      const [teaser, proxy] = comparison.querySelectorAll('video');
+      const slider = comparison.querySelector('input');
+      const showSplit = () => comparison.style.setProperty('--split', `${slider.value}%`);
+
+      function moveSlider(event) {
+        const { left, width } = comparison.getBoundingClientRect();
+        slider.value = Math.round((event.clientX - left) / width * 100);
+        showSplit();
+      }
+
+      slider.addEventListener('input', showSplit);
+      comparison.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || !event.isPrimary) return;
+        event.preventDefault();
+        slider.focus({ preventScroll: true });
+        comparison.setPointerCapture(event.pointerId);
+        moveSlider(event);
+      });
+      comparison.addEventListener('pointermove', event => {
+        if (comparison.hasPointerCapture(event.pointerId)) moveSlider(event);
+      });
+      showSplit();
+
+      // Both clips contain the same number of frames at different frame rates.
+      function synchronize() {
+        const rate = proxy.duration / teaser.duration;
+        if (!Number.isFinite(rate) || rate <= 0) return;
+        proxy.playbackRate = rate;
+        const targetTime = teaser.currentTime * rate;
+        if (Math.abs(proxy.currentTime - targetTime) > 0.05) proxy.currentTime = targetTime;
+      }
+
+      teaser.addEventListener('loadedmetadata', synchronize);
+      teaser.addEventListener('timeupdate', synchronize);
+      proxy.addEventListener('loadedmetadata', synchronize);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        Promise.all([teaser.play(), proxy.play()]).catch(() => {
+          teaser.pause();
+          proxy.pause();
+        });
+      }
+    })();
+  </script>
+</div>
